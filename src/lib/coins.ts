@@ -15,7 +15,7 @@ export type Student = {
 const STUDENT_COLUMNS = "id, slug, name, course, group_name, subjects, bio, give_left, earned";
 
 export async function listStudents(subject?: string): Promise<Student[]> {
-  let q = supabase.from("students").select(STUDENT_COLUMNS).order("course", { ascending: false }).order("name");
+  let q = supabase().from("students").select(STUDENT_COLUMNS).order("course", { ascending: false }).order("name");
   if (subject) q = q.contains("subjects", [subject]);
   const { data, error } = await q;
   if (error) throw error;
@@ -23,7 +23,7 @@ export async function listStudents(subject?: string): Promise<Student[]> {
 }
 
 export async function getStudentBySlug(slug: string): Promise<Student | null> {
-  const { data, error } = await supabase.from("students").select(STUDENT_COLUMNS).eq("slug", slug).maybeSingle();
+  const { data, error } = await supabase().from("students").select(STUDENT_COLUMNS).eq("slug", slug).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -56,7 +56,7 @@ export type GiveResult =
  * or double taps — the coin is counted only once.
  */
 export async function giveCoin(fromId: string, toId: string, requestId: string, amount = 1): Promise<GiveResult> {
-  const { data, error } = await supabase.rpc("give_coin", {
+  const { data, error } = await supabase().rpc("give_coin", {
     p_from: fromId,
     p_to: toId,
     p_amount: amount,
