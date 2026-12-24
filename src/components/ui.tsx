@@ -193,3 +193,36 @@ export function PageFallback() {
     </>
   );
 }
+
+/**
+ * Demo helper for one-device testing: pick another student as the giver,
+ * then open the Give a coin screen for `mentorSlug`.
+ */
+export function TryAsAnother({
+  students,
+  mentorSlug,
+  title,
+  onPick,
+}: {
+  students: Student[];
+  mentorSlug: string;
+  title: string;
+  onPick: (giverSlug: string) => void;
+}) {
+  const others = students.filter((s) => s.slug !== mentorSlug);
+  return (
+    <section className="space-y-2 rounded-xl border border-dashed border-primary bg-primary-soft p-4">
+      <p className="text-caption font-medium tracking-wide text-primary">DEMO WITH ONE PHONE</p>
+      <p className="text-small text-text">{title}</p>
+      <ProfileSelect
+        students={others}
+        value={null}
+        onChange={(v) => {
+          if (!v) return;
+          setDemoProfile(v);
+          onPick(v);
+        }}
+      />
+    </section>
+  );
+}

@@ -32,6 +32,22 @@ export default function MentorsPage() {
       <Header left={<Brand />} right={<CoinPill viewer={viewer} />} />
 
       <main className="space-y-6 px-4 pb-8 pt-4">
+        <section className="space-y-2" aria-label="How it works">
+          <p className="text-body">
+            Students help each other with topics, homework and labs. Helped someone? They scan your QR code and
+            give you a coin as a thank-you.
+          </p>
+          <ul className="space-y-1 text-small text-muted">
+            <li>
+              <span className="font-semibold text-coin">🪙 Earned</span> — coins you got for helping others.
+            </li>
+            <li>
+              <span className="font-semibold text-text">To give</span> — {WEEKLY_COINS} coins a week to thank people who
+              helped you.
+            </li>
+          </ul>
+        </section>
+
         <section className="rounded-xl border border-border bg-surface p-4">
           <p className="text-caption font-medium tracking-wide text-muted">DEMO MODE — NO SIGN-UP</p>
           <label className="mb-1 mt-2 block text-small">You are:</label>
@@ -42,6 +58,11 @@ export default function MentorsPage() {
           )}
           {hydrated && state.status === "ready" && !viewer && (
             <p className="mt-2 text-small text-muted">Pick a profile to give coins.</p>
+          )}
+          {viewer && viewer.give_left > 0 && (
+            <p className="mt-2 text-small text-muted">
+              Open a mentor to give a coin, or open your own card to see your QR code.
+            </p>
           )}
           {viewer && viewer.give_left <= 0 && (
             <p className="mt-2 text-small">You&apos;ve used all {WEEKLY_COINS} coins this week.</p>

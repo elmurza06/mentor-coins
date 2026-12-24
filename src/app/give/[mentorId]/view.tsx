@@ -14,6 +14,7 @@ import {
   Skeleton,
   Spinner,
   TextButton,
+  TryAsAnother,
   WEEKLY_COINS,
   yearLabel,
 } from "@/components/ui";
@@ -126,7 +127,17 @@ export default function GiveView() {
       </div>
     );
   } else if (viewer.slug === mentor.slug) {
-    body = <Message title="This is your own code" text="You can't give a coin to yourself." />;
+    body = (
+      <div className="space-y-6">
+        <Message title="This is your own code" text="You can't give a coin to yourself." />
+        <TryAsAnother
+          students={students}
+          mentorSlug={mentor.slug}
+          title={`Testing alone? Switch to the student who scanned ${mentor.name}'s code.`}
+          onPick={() => setPhase({ kind: "idle" })}
+        />
+      </div>
+    );
   } else {
     const out = viewer.give_left <= 0;
     const sending = phase.kind === "sending";

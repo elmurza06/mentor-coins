@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { giveLink } from "@/lib/coins";
@@ -13,14 +13,17 @@ import {
   Header,
   PrimaryButton,
   RewardsNote,
+  TextButton,
   Skeleton,
   SubjectTags,
+  TryAsAnother,
   WEEKLY_COINS,
   yearLabel,
 } from "@/components/ui";
 
 export default function ProfileView() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const { state, reload } = useStudents();
   const [me] = useDemoProfile();
 
@@ -78,30 +81,54 @@ export default function ProfileView() {
                 <p className="text-balance font-bold text-coin">{mentor.earned}</p>
               </div>
               <div>
-                <p className="text-caption font-medium text-muted">To give this week</p>
-                <p
-                  className={`mt-2 text-[24px] leading-8 font-bold ${
-                    mentor.give_left <= 0 ? "text-muted" : "text-text"
-                  }`}
-                >
-                  {mentor.give_left} / {WEEKLY_COINS}
+                {/* Always the viewer's own coins (design.md), never the mentor's. */}
+                <p className="text-caption font-medium text-muted">
+                  {isMine || !viewer ? "To give this week" : "You can give this week"}
                 </p>
-                {mentor.give_left <= 0 && <p className="text-caption font-medium text-muted">Resets weekly</p>}
+                {viewer ? (
+                  <>
+                    <p
+                      className={`mt-2 text-[24px] leading-8 font-bold ${
+                        viewer.give_left <= 0 ? "text-muted" : "text-text"
+                      }`}
+                    >
+                      {viewer.give_left} / {WEEKLY_COINS}
+                    </p>
+                    {viewer.give_left <= 0 && (
+                      <p className="text-caption font-medium text-muted">Resets weekly</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="mt-2 text-small text-muted">Pick a profile on Mentors</p>
+                )}
               </div>
             </section>
 
             {isMine ? (
-              <section className="space-y-3">
-                <h2 className="text-h2 font-semibold">Your QR code</h2>
-                <QrBox slug={mentor.slug} />
-                <p className="text-center text-small text-muted">
-                  Show this code to the student you helped. They scan it with their phone camera.
-                </p>
-              </section>
+              <>
+                <section className="space-y-3">
+                  <h2 className="text-h2 font-semibold">Your QR code</h2>
+                  <QrBox slug={mentor.slug} />
+                  <p className="text-center text-small text-muted">
+                    Show this code to the student you helped. They scan it with their phone camera.
+                  </p>
+                </section>
+                <TryAsAnother
+                  students={students}
+                  mentorSlug={mentor.slug}
+                  title={`No second phone? Pick the student you helped — you'll see the screen they get after scanning your code.`}
+                  onPick={() => router.push(`/give/${mentor.slug}`)}
+                />
+              </>
             ) : (
-              <p className="text-center text-small text-muted">
-                Helped by {mentor.name}? Ask them to show their QR code and scan it with your camera.
-              </p>
+              <section className="space-y-3">
+                <p className="text-center text-small text-muted">
+                  Helped by {mentor.name}? Ask them to show their QR code and scan it with your camera.
+                </p>
+                {viewer && (
+                  <TextButton href={`/give/${mentor.slug}`}>Demo: open the screen after scanning →</TextButton>
+                )}
+              </section>
             )}
 
             <RewardsNote />
