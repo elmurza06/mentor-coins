@@ -100,13 +100,26 @@ export default function GiveView() {
     );
   } else if (!viewer) {
     body = (
+      <div className="space-y-6">
+        <div className="flex flex-col items-center gap-1 text-center">
+          <Avatar name={mentor.name} size={72} />
+          <p className="mt-2 text-small text-muted">Giving a coin to</p>
+          <h1 className="text-h1 font-bold">{mentor.name}</h1>
+          <p className="text-small text-muted">{yearLabel(mentor.course)}</p>
+        </div>
       <section className="space-y-4 rounded-xl border border-border bg-surface p-4">
         <h2 className="text-h2 font-semibold">Who are you?</h2>
-        <ProfileSelect students={students} value={picked} onChange={setPicked} />
+        <p className="text-small text-muted">Demo — no sign-up. Pick any student to play as.</p>
+        <ProfileSelect
+          students={students.filter((s) => s.slug !== mentor.slug)}
+          value={picked}
+          onChange={setPicked}
+        />
         <PrimaryButton disabled={!picked} onClick={() => setDemoProfile(picked)}>
           Continue
         </PrimaryButton>
       </section>
+      </div>
     );
   } else if (phase.kind === "success") {
     body = (

@@ -13,7 +13,6 @@ import {
   Header,
   PrimaryButton,
   RewardsNote,
-  TextButton,
   Skeleton,
   SubjectTags,
   TryAsAnother,
@@ -99,7 +98,7 @@ export default function ProfileView() {
                     )}
                   </>
                 ) : (
-                  <p className="mt-2 text-small text-muted">Pick a profile on Mentors</p>
+                  <p className="mt-2 text-small text-muted">You&apos;ll choose who you are on the next step</p>
                 )}
               </div>
             </section>
@@ -122,12 +121,10 @@ export default function ProfileView() {
               </>
             ) : (
               <section className="space-y-3">
+                <PrimaryButton href={`/give/${mentor.slug}`}>Give a coin to {mentor.name} 🪙</PrimaryButton>
                 <p className="text-center text-small text-muted">
-                  Helped by {mentor.name}? Ask them to show their QR code and scan it with your camera.
+                  Helped by {mentor.name}? Tap the button — or scan their QR code with your phone camera.
                 </p>
-                {viewer && (
-                  <TextButton href={`/give/${mentor.slug}`}>Demo: open the screen after scanning →</TextButton>
-                )}
               </section>
             )}
 
