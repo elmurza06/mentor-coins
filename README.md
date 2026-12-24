@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mentor Coins (demo)
 
-## Getting Started
+College peer-mentorship demo: students help each other with topics, homework and labs and get coins via QR.
+All names and data are fictional. No login — you pick a demo profile from a list.
 
-First, run the development server:
+## Stack
+Next.js (Vercel) + Supabase (Postgres).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Database
+- `supabase/migrations/20261224000001_init.sql` — tables, RLS, `give_coin()`
+- `supabase/seed.sql` — 8 fictional students
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Rules enforced in the database:
+- coins move only through `give_coin(p_from, p_to, p_amount, p_request_id)` — one atomic transaction
+- can't give to yourself, can't give more than `give_left`
+- same `p_request_id` twice (double tap) counts once
+- clients (anon key) can only read; direct `insert/update/delete` is denied
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Reset the demo (Supabase SQL editor): `select reset_demo();`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run locally
+1. In Supabase SQL editor run the migration, then `seed.sql`.
+2. `cp .env.example .env.local` and fill in URL + anon key.
+3. `npm install && npm run dev`
 
-## Learn More
+## QR
+A mentor's QR is a plain link `https://<site>/give/<slug>`; any phone camera opens it.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known demo limitation
+There is no login, so the "who is giving" profile is chosen on the client. Anyone can pick any profile.
+That is intended for the demo; a real version needs sign-in and `auth.uid()` inside `give_coin()`.
